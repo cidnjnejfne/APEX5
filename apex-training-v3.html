@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+   <title>APEX // Training Protocol</title>
+
+   <meta name="theme-color" content="#02050a">
+   <meta name="apple-mobile-web-app-capable" content="yes">
+   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+   <meta name="apple-mobile-web-app-title" content="APEX">
+   <meta name="mobile-web-app-capable" content="yes">
+   <meta name="application-name" content="APEX">
+   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+   <style>
+       :root {
+           --cyan: #00e5ff;
+           --cyan-glow: rgba(0, 229, 255, 0.35);
+           --cyan-dim: rgba(0, 229, 255, 0.1);
+           --purple: #d500f9;
+           --purple-glow: rgba(213, 0, 249, 0.35);
+           --purple-dim: rgba(213, 0, 249, 0.1);
+           --orange: #ff6d00;
+           --orange-glow: rgba(255, 109, 0, 0.35);
+           --orange-dim: rgba(255, 109, 0, 0.1);
+           --green: #00e676;
+           --teal: #00bfa5;
+           --teal-glow: rgba(0, 191, 165, 0.35);
+           --teal-dim: rgba(0, 191, 165, 0.1);
+           --bg: #02050a;
+           --panel: #060d14;
+           --panel2: #080f1c;
+           --border: rgba(0, 229, 255, 0.12);
+           --text: #cce8f4;
+           --text-dim: rgba(180, 215, 235, 0.45);
+           --text-bright: #ffffff;
+       }
+
+       * { margin: 0; padding: 0; box-sizing: border-box; }
+
+       body {
+           background-color: var(--bg);
+           color: var(--text);
+           font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+           min-height: 100vh;
+           overflow-x: hidden;
+           font-size: 16px;
+       }
+
+       body::before {
+           content: '';
+           position: fixed;
+           inset: 0;
+           background-image:
+               linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+               linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+           background-size: 48px 48px;
+           pointer-events: none;
+           z-index: 0;
+       }
+
+       .scan-beam {
+           position: fixed;
+           left: 0; right: 0;
+           height: 160px;
+           background: linear-gradient(transparent, rgba(0,229,255,0.025), transparent);
+           animation: scanDown 7s linear infinite;
+           pointer-events: none;
+           z-index: 1;
+       }
+       @keyframes scanDown {
+           0%   { top: -160px; }
+           100% { top: 100vh; }
+       }
+
+       .corner { position: fixed; width: 60px; height: 60px; pointer-events: none; z-index: 2; }
+       .corner-tl { top: 0; left: 0;  border-top: 2px solid var(--cyan-glow); border-left: 2px solid var(--cyan-glow); }
+       .corner-tr { top: 0; right: 0; border-top: 2px solid var(--cyan-glow); border-right: 2px solid var(--cyan-glow); }
+       .corner-bl { bottom: 0; left: 0;  border-bottom: 2px solid var(--cyan-glow); border-left: 2px solid var(--cyan-glow); }
+       .corner-br { bottom: 0; right: 0; border-bottom: 2px solid var(--cyan-glow); border-right: 2px solid var(--cyan-glow); }
+
+       .app {
+           position: relative;
+           z-index: 3;
+           max-width: 840px;
+           margin: 0 auto;
+           padding: 0 16px 80px;
+       }
+
+       header {
+           padding: 28px 0 0;
+           text-align: center;
+           position: relative;
+           margin-bottom: 24px;
+       }
+       .header-inner {
+           position: relative;
+           padding-bottom: 20px;
+       }
+       .header-inner::after {
+           content: '';
+           display: block;
+           position: absolute;
+           bottom: 0; left: 0; right: 0;
+           height: 1px;
+           background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+       }
+
+       .logo {
+           font-family: 'Orbitron', monospace;
+           font-size: clamp(2rem, 6vw, 3rem);
+           font-weight: 900;
+           letter-spacing: 0.3em;
+           background: linear-gradient(135deg, var(--cyan) 0%, #ffffff 50%, var(--purple) 100%);
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent;
+           background-clip: text;
+           filter: drop-shadow(0 0 18px var(--cyan-glow));
+       }
+       .tagline {
+           color: var(--text-dim);
+           font-size: 0.68rem;
+           letter-spacing: 0.55em;
+           text-transform: uppercase;
+           margin-top: 5px;
+       }
+       .date-badge {
+           position: absolute;
+           top: 0; right: 0;
+           font-family: 'Orbitron', monospace;
+           font-size: 0.55rem;
+           color: var(--text-dim);
+           letter-spacing: 0.08em;
+           line-height: 1.7;
+           text-align: right;
+       }
+       .diag-badge {
+           margin-top: 10px;
+           font-family: 'Orbitron', monospace;
+           font-size: 0.5rem;
+           letter-spacing: 0.05em;
+           color: var(--text-dim);
+           opacity: 0.6;
+           line-height: 1.6;
+           word-break: break-all;
+       }
+       .diag-badge .ok { color: var(--green); }
+       .diag-badge .bad { color: #ff6666; }
+
+       .nav {
+           display: flex;
+           gap: 8px;
+           margin-bottom: 22px;
+       }
+       .nav-btn {
+           flex: 1;
+           padding: 10px 6px 8px;
+           background: var(--panel);
+           border: 1px solid var(--border);
+           color: var(--text-dim);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.58rem;
+           letter-spacing: 0.18em;
+           cursor: pointer;
+           transition: all 0.25s;
+           position: relative;
+           overflow: hidden;
+       }
+       .nav-btn::after {
+           content: '';
+           position: absolute;
+           bottom: 0; left: 0; right: 0;
+           height: 2px;
+           background: var(--cyan);
+           transform: scaleX(0);
+           transition: transform 0.25s;
+       }
+       .nav-btn:hover { color: var(--text); border-color: rgba(0,229,255,0.3); }
+       .nav-btn.active {
+           color: var(--nav-active-color, var(--cyan));
+           border-color: var(--nav-active-color, var(--cyan));
+           background: var(--nav-active-dim, var(--cyan-dim));
+           box-shadow: 0 0 16px var(--nav-active-glow, var(--cyan-glow)), inset 0 0 12px rgba(0,229,255,0.04);
+       }
+       .nav-btn.active::after {
+           background: var(--nav-active-color, var(--cyan));
+           transform: scaleX(1);
+       }
+       .nav-icon { font-size: 0.9rem; display: block; margin-bottom: 3px; }
+
+       .view { display: none; }
+       .view.active { display: block; }
+
+       .day-selector {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 10px;
+           margin-bottom: 20px;
+       }
+       .day-btn {
+           padding: 16px 8px;
+           background: var(--panel);
+           border: 1px solid var(--border);
+           cursor: pointer;
+           transition: all 0.3s;
+           text-align: center;
+           position: relative;
+           overflow: hidden;
+       }
+       .day-btn::before {
+           content: '';
+           position: absolute;
+           top: 0; left: 0; right: 0;
+           height: 2px;
+           transition: transform 0.3s;
+           transform: scaleX(0);
+       }
+       .day-btn[data-day="push"]::before { background: var(--orange); }
+       .day-btn[data-day="pull"]::before { background: var(--cyan); }
+       .day-btn[data-day="legs"]::before { background: var(--purple); }
+       .day-btn:hover::before, .day-btn.active::before { transform: scaleX(1); }
+
+       .day-btn[data-day="push"].active { border-color: var(--orange); background: var(--orange-dim); box-shadow: 0 0 24px var(--orange-glow), inset 0 0 20px rgba(255,109,0,0.04); }
+       .day-btn[data-day="pull"].active { border-color: var(--cyan);   background: var(--cyan-dim);   box-shadow: 0 0 24px var(--cyan-glow),   inset 0 0 20px rgba(0,229,255,0.04); }
+       .day-btn[data-day="legs"].active { border-color: var(--purple); background: var(--purple-dim); box-shadow: 0 0 24px var(--purple-glow), inset 0 0 20px rgba(213,0,249,0.04); }
+
+       .day-icon { font-size: 1.7rem; display: block; margin-bottom: 5px; }
+       .day-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.72rem;
+           letter-spacing: 0.18em;
+       }
+       .day-btn[data-day="push"] .day-label { color: var(--orange); }
+       .day-btn[data-day="pull"] .day-label { color: var(--cyan); }
+       .day-btn[data-day="legs"] .day-label { color: var(--purple); }
+
+       .day-sub {
+           font-size: 0.6rem;
+           color: var(--text-dim);
+           margin-top: 3px;
+           letter-spacing: 0.04em;
+       }
+
+       .overload-banner {
+           border: 1px solid rgba(0,229,255,0.18);
+           background: linear-gradient(90deg, rgba(0,229,255,0.06), transparent);
+           padding: 10px 14px;
+           margin-bottom: 18px;
+           font-size: 0.78rem;
+           color: var(--text-dim);
+           display: flex;
+           align-items: center;
+           gap: 10px;
+       }
+       .overload-banner .icon { color: var(--cyan); font-size: 1rem; flex-shrink: 0; }
+       .overload-banner strong { color: var(--cyan); }
+
+       .restore-banner {
+           border: 1px solid rgba(0,230,118,0.3);
+           background: linear-gradient(90deg, rgba(0,230,118,0.08), transparent);
+           padding: 11px 14px;
+           margin-bottom: 14px;
+           font-size: 0.74rem;
+           color: var(--text-dim);
+           display: flex;
+           align-items: center;
+           gap: 10px;
+           cursor: pointer;
+           transition: all 0.2s;
+       }
+       .restore-banner:hover, .restore-banner:active {
+           border-color: var(--green);
+           box-shadow: 0 0 14px rgba(0,230,118,0.25);
+       }
+       .restore-banner .icon { color: var(--green); font-size: 1rem; flex-shrink: 0; }
+       .restore-banner strong { color: var(--green); }
+
+       .exercise-card {
+           background: var(--panel);
+           border: 1px solid var(--border);
+           border-left: 3px solid var(--accent-color);
+           margin-bottom: 10px;
+           padding: 16px 16px 14px 40px;
+           transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s, opacity 0.2s;
+           position: relative;
+       }
+       .exercise-card.completed {
+           border-left-color: var(--green);
+           border-color: rgba(0,230,118,0.18);
+           opacity: 0.75;
+       }
+       .exercise-card.dragging {
+           opacity: 0.25;
+           border-style: dashed;
+       }
+       .exercise-card.drag-over {
+           border-color: var(--cyan) !important;
+           box-shadow: 0 0 18px var(--cyan-glow);
+           transform: translateY(-2px);
+       }
+       .drag-handle {
+           position: absolute;
+           left: 0;
+           top: 0;
+           bottom: 0;
+           width: 32px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           color: var(--text-dim);
+           font-size: 1rem;
+           cursor: grab;
+           opacity: 0.35;
+           transition: opacity 0.2s, background 0.2s;
+           user-select: none;
+           touch-action: none;
+           letter-spacing: -2px;
+       }
+       .drag-handle:hover { opacity: 0.9; background: rgba(255,255,255,0.03); }
+       .drag-handle:active { cursor: grabbing; opacity: 1; }
+
+       .ex-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: flex-start;
+           margin-bottom: 4px;
+           gap: 10px;
+       }
+       .ex-name {
+           font-family: 'Rajdhani', sans-serif;
+           font-weight: 700;
+           font-size: 1rem;
+           color: var(--text-bright);
+           letter-spacing: 0.04em;
+       }
+       .ex-done-badge {
+           font-size: 0.65rem;
+           color: var(--green);
+           font-family: 'Orbitron', monospace;
+           letter-spacing: 0.1em;
+           white-space: nowrap;
+       }
+       .ex-target {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.6rem;
+           letter-spacing: 0.1em;
+           text-align: right;
+           white-space: nowrap;
+           flex-shrink: 0;
+       }
+       .ex-note {
+           font-size: 0.73rem;
+           color: var(--text-dim);
+           margin-bottom: 12px;
+           font-style: italic;
+       }
+
+       .set-row {
+           display: flex;
+           align-items: center;
+           gap: 7px;
+           margin-bottom: 12px;
+           flex-wrap: wrap;
+       }
+       .set-label {
+           font-size: 0.6rem;
+           color: var(--text-dim);
+           letter-spacing: 0.12em;
+           font-family: 'Orbitron', monospace;
+           min-width: 30px;
+       }
+       .set-dot {
+           width: 30px;
+           height: 30px;
+           border: 1px solid var(--accent-color);
+           background: transparent;
+           cursor: pointer;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 0.6rem;
+           font-family: 'Orbitron', monospace;
+           color: var(--text-dim);
+           transition: all 0.18s;
+           clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+       }
+       .set-dot:hover { background: rgba(255,255,255,0.05); }
+       .set-dot.done {
+           background: var(--accent-color);
+           color: #000;
+           font-weight: 900;
+           font-size: 0.75rem;
+       }
+
+       .ex-inputs { display: flex; gap: 10px; flex-wrap: wrap; }
+       .input-group { display: flex; flex-direction: column; gap: 4px; }
+       .input-label {
+           font-size: 0.58rem;
+           color: var(--text-dim);
+           letter-spacing: 0.15em;
+           text-transform: uppercase;
+           font-family: 'Orbitron', monospace;
+       }
+       .ex-input {
+           background: var(--panel2);
+           border: 1px solid var(--border);
+           color: var(--text);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.78rem;
+           padding: 6px 10px;
+           width: 100px;
+           outline: none;
+           transition: border-color 0.2s, box-shadow 0.2s;
+       }
+       .ex-input:focus {
+           border-color: var(--accent-color);
+           box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.25);
+       }
+       .ex-input::placeholder { color: var(--text-dim); font-size: 0.65rem; }
+
+       .log-btn {
+           width: 100%;
+           padding: 16px;
+           margin-top: 18px;
+           background: transparent;
+           border: 1px solid var(--cyan);
+           color: var(--cyan);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.78rem;
+           letter-spacing: 0.35em;
+           cursor: pointer;
+           transition: all 0.3s;
+           position: relative;
+           overflow: hidden;
+       }
+       .log-btn::before {
+           content: '';
+           position: absolute;
+           inset: 0;
+           background: linear-gradient(90deg, var(--cyan-dim), transparent, var(--cyan-dim));
+           opacity: 0;
+           transition: opacity 0.3s;
+       }
+       .log-btn:hover {
+           box-shadow: 0 0 28px var(--cyan-glow);
+           text-shadow: 0 0 10px var(--cyan);
+       }
+       .log-btn:hover::before { opacity: 1; }
+       .log-btn span { position: relative; }
+       .log-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+       .history-controls {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           margin-bottom: 16px;
+       }
+       .section-title {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.65rem;
+           letter-spacing: 0.28em;
+           color: var(--text-dim);
+           text-transform: uppercase;
+       }
+       .danger-btn {
+           background: transparent;
+           border: 1px solid rgba(255,60,60,0.3);
+           color: rgba(255,90,90,0.65);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.55rem;
+           letter-spacing: 0.12em;
+           padding: 5px 10px;
+           cursor: pointer;
+           transition: all 0.2s;
+       }
+       .danger-btn:hover {
+           border-color: rgba(255,60,60,0.7);
+           color: rgba(255,90,90,1);
+           box-shadow: 0 0 10px rgba(255,60,60,0.2);
+       }
+       .history-empty {
+           text-align: center;
+           color: var(--text-dim);
+           padding: 60px 20px;
+           font-size: 0.82rem;
+           letter-spacing: 0.12em;
+           line-height: 2;
+       }
+       .history-item {
+           background: var(--panel);
+           border: 1px solid var(--border);
+           padding: 15px 16px;
+           margin-bottom: 8px;
+           transition: all 0.2s;
+       }
+       .history-item:hover { border-color: rgba(0,229,255,0.28); }
+       .history-top-row {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           margin-bottom: 9px;
+       }
+       .history-day {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.7rem;
+           letter-spacing: 0.15em;
+       }
+       .history-day.push { color: var(--orange); }
+       .history-day.pull { color: var(--cyan); }
+       .history-day.legs { color: var(--purple); }
+       .history-date {
+           font-size: 0.62rem;
+           color: var(--text-dim);
+           font-family: 'Orbitron', monospace;
+       }
+       .history-exercises {
+           font-size: 0.76rem;
+           color: var(--text-dim);
+           line-height: 1.7;
+       }
+       .history-footer {
+           display: flex;
+           gap: 6px;
+           margin-top: 9px;
+           flex-wrap: wrap;
+       }
+       .h-tag {
+           padding: 2px 8px;
+           font-size: 0.58rem;
+           font-family: 'Orbitron', monospace;
+           letter-spacing: 0.06em;
+       }
+       .h-tag.push { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,109,0,0.25); }
+       .h-tag.pull { background: var(--cyan-dim);   color: var(--cyan);   border: 1px solid rgba(0,229,255,0.25); }
+       .h-tag.legs { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(213,0,249,0.25); }
+       .h-tag.neutral { background: rgba(255,255,255,0.04); color: var(--text-dim); border: 1px solid var(--border); }
+
+       .stats-top {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 10px;
+           margin-bottom: 22px;
+       }
+       .stat-card {
+           background: var(--panel);
+           border: 1px solid var(--border);
+           padding: 18px 10px;
+           text-align: center;
+           position: relative;
+           overflow: hidden;
+       }
+       .stat-card::before {
+           content: '';
+           position: absolute;
+           bottom: 0; left: 0; right: 0;
+           height: 2px;
+       }
+       .stat-card.streak::before  { background: var(--cyan); }
+       .stat-card.total::before   { background: var(--green); }
+       .stat-card.sets::before    { background: var(--purple); }
+       .stat-number {
+           font-family: 'Orbitron', monospace;
+           font-size: 2rem;
+           font-weight: 700;
+           line-height: 1;
+           margin-bottom: 7px;
+       }
+       .stat-card.streak .stat-number { color: var(--cyan); text-shadow: 0 0 20px var(--cyan-glow); }
+       .stat-card.total  .stat-number { color: var(--green); text-shadow: 0 0 20px rgba(0,230,118,0.4); }
+       .stat-card.sets   .stat-number { color: var(--purple); text-shadow: 0 0 20px var(--purple-glow); }
+       .stat-label {
+           font-size: 0.58rem;
+           color: var(--text-dim);
+           letter-spacing: 0.16em;
+           text-transform: uppercase;
+           font-family: 'Orbitron', monospace;
+       }
+
+       .chart-panel {
+           background: var(--panel);
+           border: 1px solid var(--border);
+           padding: 18px;
+           margin-bottom: 18px;
+       }
+       .chart-title {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.6rem;
+           letter-spacing: 0.2em;
+           color: var(--text-dim);
+           margin-bottom: 16px;
+           text-transform: uppercase;
+       }
+       .bar-chart {
+           display: flex;
+           align-items: flex-end;
+           gap: 10px;
+           height: 110px;
+       }
+       .bar-wrap {
+           flex: 1;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           justify-content: flex-end;
+           gap: 5px;
+           height: 100%;
+       }
+       .bar-count {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.7rem;
+       }
+       .bar-fill {
+           width: 100%;
+           min-height: 3px;
+           transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+       }
+       .bar-fill.push { background: var(--orange); box-shadow: 0 0 10px var(--orange-glow); }
+       .bar-fill.pull { background: var(--cyan);   box-shadow: 0 0 10px var(--cyan-glow); }
+       .bar-fill.legs { background: var(--purple); box-shadow: 0 0 10px var(--purple-glow); }
+       .bar-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.58rem;
+           letter-spacing: 0.12em;
+       }
+       .bar-label.push { color: var(--orange); }
+       .bar-label.pull { color: var(--cyan); }
+       .bar-label.legs { color: var(--purple); }
+
+       .breakdown {
+           background: var(--panel);
+           border: 1px solid var(--border);
+           padding: 16px;
+       }
+       .breakdown-row {
+           display: flex;
+           align-items: center;
+           gap: 12px;
+           padding: 8px 0;
+           border-bottom: 1px solid var(--border);
+       }
+       .breakdown-row:last-child { border-bottom: none; }
+       .br-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.62rem;
+           letter-spacing: 0.12em;
+           min-width: 50px;
+       }
+       .br-label.push { color: var(--orange); }
+       .br-label.pull { color: var(--cyan); }
+       .br-label.legs { color: var(--purple); }
+       .br-bar-track {
+           flex: 1;
+           height: 6px;
+           background: rgba(255,255,255,0.05);
+           overflow: hidden;
+       }
+       .br-bar-fill {
+           height: 100%;
+           transition: width 0.6s ease;
+       }
+       .br-bar-fill.push { background: var(--orange); }
+       .br-bar-fill.pull { background: var(--cyan); }
+       .br-bar-fill.legs { background: var(--purple); }
+       .br-count {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.62rem;
+           color: var(--text-dim);
+           min-width: 28px;
+           text-align: right;
+       }
+
+       .cycle-bar {
+           margin-bottom: 14px;
+       }
+       .cycle-indicator {
+           display: flex;
+           align-items: center;
+           gap: 12px;
+           background: var(--panel);
+           border: 1px solid var(--border);
+           padding: 10px 14px;
+       }
+       .cycle-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.56rem;
+           letter-spacing: 0.2em;
+           color: var(--text-dim);
+           min-width: 44px;
+       }
+       .cycle-dots {
+           display: flex;
+           gap: 7px;
+           align-items: center;
+           flex: 1;
+       }
+       .cycle-dot {
+           width: 20px;
+           height: 20px;
+           border: 1px solid rgba(255,255,255,0.12);
+           clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+           transition: all 0.3s;
+           background: rgba(255,255,255,0.03);
+       }
+       .cycle-status {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.56rem;
+           letter-spacing: 0.12em;
+           white-space: nowrap;
+       }
+
+       .rest-day-card {
+           background: linear-gradient(135deg, rgba(255,68,68,0.07), rgba(255,68,68,0.02));
+           border: 1px solid rgba(255,80,80,0.3);
+           border-left: 3px solid #ff4444;
+           padding: 24px 20px 20px;
+           margin-bottom: 12px;
+           text-align: center;
+       }
+       .rest-icon { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+       .rest-title {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.95rem;
+           letter-spacing: 0.2em;
+           color: #ff6666;
+           margin-bottom: 8px;
+       }
+       .rest-sub {
+           font-size: 0.76rem;
+           color: var(--text-dim);
+           margin-bottom: 16px;
+           line-height: 1.6;
+       }
+       .rest-tips {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 8px;
+           margin-bottom: 16px;
+           text-align: left;
+       }
+       .rest-tip {
+           background: rgba(255,255,255,0.02);
+           border: 1px solid rgba(255,255,255,0.05);
+           padding: 9px 10px;
+           font-size: 0.7rem;
+           color: var(--text-dim);
+           line-height: 1.5;
+       }
+       .rest-tip strong {
+           display: block;
+           color: rgba(255,110,110,0.85);
+           font-size: 0.56rem;
+           font-family: 'Orbitron', monospace;
+           letter-spacing: 0.1em;
+           margin-bottom: 4px;
+       }
+       .rest-log-btn {
+           width: 100%;
+           padding: 14px;
+           background: transparent;
+           border: 1px solid #ff4444;
+           color: #ff6666;
+           font-family: 'Orbitron', monospace;
+           font-size: 0.7rem;
+           letter-spacing: 0.28em;
+           cursor: pointer;
+           transition: all 0.25s;
+       }
+       .rest-log-btn:hover {
+           background: rgba(255,68,68,0.09);
+           box-shadow: 0 0 22px rgba(255,68,68,0.3);
+       }
+       .skip-rest {
+           display: inline-block;
+           margin-top: 10px;
+           font-size: 0.58rem;
+           color: var(--text-dim);
+           font-family: 'Orbitron', monospace;
+           letter-spacing: 0.1em;
+           cursor: pointer;
+           opacity: 0.55;
+           text-decoration: underline;
+       }
+       .skip-rest:hover { opacity: 1; }
+
+       .history-day.rest { color: #ff6666; }
+       .h-tag.rest { background: rgba(255,68,68,0.1); color: #ff6666; border: 1px solid rgba(255,68,68,0.25); }
+
+       .toast {
+           position: fixed;
+           bottom: 28px;
+           left: 50%;
+           transform: translateX(-50%) translateY(120px);
+           background: linear-gradient(135deg, #040f04, #061206);
+           border: 1px solid var(--green);
+           color: var(--green);
+           padding: 11px 22px;
+           font-family: 'Orbitron', monospace;
+           font-size: 0.7rem;
+           letter-spacing: 0.2em;
+           z-index: 1000;
+           transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+           box-shadow: 0 0 25px rgba(0,230,118,0.3);
+           white-space: nowrap;
+       }
+       .toast.show { transform: translateX(-50%) translateY(0); }
+       .toast.error { border-color: #ff4444; color: #ff6666; box-shadow: 0 0 25px rgba(255,68,68,0.3); }
+
+       .flex-header {
+           margin-bottom: 18px;
+       }
+       .flex-meta {
+           display: flex;
+           align-items: center;
+           gap: 12px;
+           margin-bottom: 8px;
+       }
+       .flex-badge {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.6rem;
+           letter-spacing: 0.15em;
+           padding: 4px 10px;
+           background: var(--teal-dim);
+           border: 1px solid rgba(0,191,165,0.3);
+           color: var(--teal);
+       }
+       .flex-title {
+           font-family: 'Rajdhani', sans-serif;
+           font-weight: 700;
+           font-size: 1.15rem;
+           color: var(--text-bright);
+           letter-spacing: 0.04em;
+       }
+       .flex-desc {
+           font-size: 0.76rem;
+           color: var(--text-dim);
+           line-height: 1.6;
+           font-style: italic;
+       }
+       .video-wrapper {
+           position: relative;
+           width: 100%;
+           padding-bottom: 56.25%;
+           background: #000;
+           border: 1px solid rgba(0,191,165,0.25);
+           box-shadow: 0 0 30px rgba(0,191,165,0.12);
+           margin-bottom: 18px;
+           overflow: hidden;
+           cursor: pointer;
+       }
+       .video-wrapper iframe,
+       .video-wrapper img {
+           position: absolute;
+           top: 0; left: 0;
+           width: 100%; height: 100%;
+           border: none;
+       }
+       .video-wrapper img { object-fit: cover; }
+       .play-overlay {
+           position: absolute;
+           inset: 0;
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           justify-content: center;
+           gap: 14px;
+           background: rgba(2, 5, 10, 0.55);
+           z-index: 2;
+           transition: background 0.2s;
+       }
+       .video-wrapper:hover .play-overlay { background: rgba(2,5,10,0.35); }
+       .play-circle {
+           width: 72px;
+           height: 72px;
+           border: 2px solid var(--teal);
+           border-radius: 50%;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 1.8rem;
+           color: var(--teal);
+           box-shadow: 0 0 30px var(--teal-glow), inset 0 0 20px rgba(0,191,165,0.1);
+           transition: transform 0.2s, box-shadow 0.2s;
+           padding-left: 6px;
+       }
+       .video-wrapper:hover .play-circle {
+           transform: scale(1.1);
+           box-shadow: 0 0 50px var(--teal-glow), inset 0 0 30px rgba(0,191,165,0.15);
+       }
+       .play-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.62rem;
+           letter-spacing: 0.3em;
+           color: var(--teal);
+       }
+       .yt-open-btn {
+           display: flex;
+           align-items: center;
+           gap: 10px;
+           margin-top: 12px;
+           padding: 13px 20px;
+           background: transparent;
+           border: 1px solid rgba(0,191,165,0.35);
+           color: var(--teal);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.68rem;
+           letter-spacing: 0.22em;
+           cursor: pointer;
+           text-decoration: none;
+           transition: all 0.25s;
+           width: 100%;
+           justify-content: center;
+       }
+       .yt-open-btn:hover {
+           background: var(--teal-dim);
+           border-color: var(--teal);
+           box-shadow: 0 0 20px var(--teal-glow);
+       }
+       .yt-icon {
+           width: 22px;
+           height: 22px;
+           background: #ff0000;
+           border-radius: 5px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 0.6rem;
+           flex-shrink: 0;
+       }
+       .flex-tracker { margin-bottom: 18px; }
+       .flex-tracker-inner {
+           background: var(--panel);
+           border: 1px solid rgba(0,191,165,0.18);
+           padding: 16px;
+           transition: border-color 0.3s, box-shadow 0.3s;
+       }
+       .flex-tracker-inner.complete {
+           border-color: var(--teal);
+           box-shadow: 0 0 22px var(--teal-glow);
+       }
+       .flex-tracker-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           margin-bottom: 14px;
+       }
+       .flex-tracker-title {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.6rem;
+           letter-spacing: 0.22em;
+           color: var(--text-dim);
+       }
+       .flex-tracker-count {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.6rem;
+           letter-spacing: 0.12em;
+           transition: color 0.3s;
+       }
+       .flex-session-row {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 10px;
+       }
+       .flex-session-box {
+           border: 1px solid rgba(0,191,165,0.18);
+           padding: 14px 8px;
+           text-align: center;
+           cursor: pointer;
+           transition: all 0.2s;
+       }
+       .flex-session-box:hover { border-color: var(--teal); background: rgba(0,191,165,0.05); }
+       .flex-session-box.checked {
+           border-color: var(--teal);
+           background: var(--teal-dim);
+           box-shadow: 0 0 12px var(--teal-glow);
+       }
+       .flex-check {
+           width: 38px;
+           height: 38px;
+           border: 2px solid rgba(0,191,165,0.3);
+           margin: 0 auto 8px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 1.1rem;
+           color: var(--teal);
+           transition: all 0.2s;
+       }
+       .flex-session-box.checked .flex-check {
+           background: var(--teal);
+           color: #000;
+           border-color: var(--teal);
+           font-weight: 900;
+           box-shadow: 0 0 10px var(--teal-glow);
+       }
+       .flex-session-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.52rem;
+           color: var(--text-dim);
+           letter-spacing: 0.1em;
+       }
+       .flex-session-date {
+           font-size: 0.58rem;
+           color: var(--teal);
+           margin-top: 5px;
+           font-family: 'Orbitron', monospace;
+           letter-spacing: 0.04em;
+       }
+
+       .flex-tips {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 10px;
+       }
+       .flex-tip {
+           background: var(--panel);
+           border: 1px solid rgba(0,191,165,0.15);
+           border-top: 2px solid var(--teal);
+           padding: 14px 12px;
+           text-align: center;
+       }
+       .flex-tip-icon { font-size: 1.4rem; display: block; margin-bottom: 6px; }
+       .flex-tip-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.58rem;
+           color: var(--teal);
+           letter-spacing: 0.12em;
+           display: block;
+           margin-bottom: 4px;
+       }
+       .flex-tip-text {
+           font-size: 0.72rem;
+           color: var(--text-dim);
+           line-height: 1.5;
+       }
+
+       .strength-empty {
+           text-align: center;
+           color: var(--text-dim);
+           padding: 30px 10px;
+           font-size: 0.72rem;
+           letter-spacing: 0.1em;
+           line-height: 1.8;
+       }
+       .strength-row {
+           display: flex;
+           align-items: center;
+           gap: 12px;
+           padding: 12px 0;
+           border-bottom: 1px solid var(--border);
+       }
+       .strength-row:last-child { border-bottom: none; }
+       .strength-info {
+           flex: 1;
+           min-width: 0;
+       }
+       .strength-name {
+           font-family: 'Rajdhani', sans-serif;
+           font-weight: 700;
+           font-size: 0.82rem;
+           letter-spacing: 0.02em;
+           white-space: nowrap;
+           overflow: hidden;
+           text-overflow: ellipsis;
+       }
+       .strength-meta {
+           font-size: 0.6rem;
+           color: var(--text-dim);
+           font-family: 'Orbitron', monospace;
+           letter-spacing: 0.05em;
+           margin-top: 3px;
+       }
+       .strength-spark {
+           display: flex;
+           align-items: flex-end;
+           gap: 3px;
+           height: 34px;
+           flex-shrink: 0;
+       }
+       .strength-bar {
+           width: 5px;
+           min-height: 4px;
+           border-radius: 1px 1px 0 0;
+           opacity: 0.55;
+           transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+       }
+       .strength-bar.pr { opacity: 1; }
+       .strength-current {
+           text-align: right;
+           flex-shrink: 0;
+           min-width: 58px;
+       }
+       .strength-current-val {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.95rem;
+           font-weight: 700;
+           color: var(--text-bright);
+           line-height: 1.1;
+       }
+       .strength-delta {
+           display: block;
+           font-family: 'Orbitron', monospace;
+           font-size: 0.56rem;
+           letter-spacing: 0.06em;
+           margin-top: 3px;
+           white-space: nowrap;
+       }
+       .strength-delta.up { color: var(--green); }
+       .strength-delta.down { color: #ff6666; }
+       .strength-delta.neutral { color: var(--text-dim); }
+
+       .quit-setup {
+           text-align: center;
+           background: var(--panel);
+           border: 1px solid var(--border);
+           padding: 32px 20px;
+       }
+       .quit-setup-icon { font-size: 2.6rem; display: block; margin-bottom: 12px; }
+       .quit-setup-title {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.9rem;
+           letter-spacing: 0.2em;
+           color: var(--green);
+           margin-bottom: 8px;
+       }
+       .quit-setup-sub {
+           font-size: 0.78rem;
+           color: var(--text-dim);
+           margin-bottom: 22px;
+           line-height: 1.6;
+       }
+       .quit-primary-btn {
+           width: 100%;
+           padding: 15px;
+           background: transparent;
+           border: 1px solid var(--green);
+           color: var(--green);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.72rem;
+           letter-spacing: 0.25em;
+           cursor: pointer;
+           transition: all 0.3s;
+           margin-bottom: 18px;
+       }
+       .quit-primary-btn:hover { box-shadow: 0 0 24px rgba(0,230,118,0.35); }
+       .quit-backfill {
+           text-align: left;
+           border-top: 1px solid var(--border);
+           padding-top: 16px;
+       }
+       .quit-secondary-btn {
+           padding: 0 16px;
+           background: transparent;
+           border: 1px solid var(--border);
+           color: var(--text-dim);
+           font-family: 'Orbitron', monospace;
+           font-size: 0.6rem;
+           letter-spacing: 0.1em;
+           cursor: pointer;
+           white-space: nowrap;
+           transition: all 0.2s;
+       }
+       .quit-secondary-btn:hover { border-color: var(--green); color: var(--green); }
+
+       .quit-streak-card {
+           background: linear-gradient(135deg, rgba(0,230,118,0.08), rgba(0,230,118,0.01));
+           border: 1px solid rgba(0,230,118,0.3);
+           padding: 30px 20px;
+           text-align: center;
+           margin-bottom: 14px;
+       }
+       .quit-streak-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.62rem;
+           letter-spacing: 0.28em;
+           color: var(--text-dim);
+           margin-bottom: 10px;
+       }
+       .quit-streak-number {
+           font-family: 'Orbitron', monospace;
+           font-size: 3.4rem;
+           font-weight: 900;
+           color: var(--green);
+           text-shadow: 0 0 30px rgba(0,230,118,0.5);
+           line-height: 1;
+       }
+       .quit-streak-since {
+           font-size: 0.68rem;
+           color: var(--text-dim);
+           margin-top: 10px;
+           letter-spacing: 0.05em;
+       }
+
+       .quit-sub-stats {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 10px;
+           margin-bottom: 18px;
+       }
+
+       .milestone-grid {
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           gap: 8px;
+       }
+       .milestone-badge {
+           border: 1px solid var(--border);
+           padding: 12px 6px;
+           text-align: center;
+           opacity: 0.4;
+           transition: all 0.3s;
+       }
+       .milestone-badge.unlocked {
+           opacity: 1;
+           border-color: var(--green);
+           background: rgba(0,230,118,0.06);
+           box-shadow: 0 0 12px rgba(0,230,118,0.2);
+       }
+       .milestone-icon { font-size: 1.1rem; color: var(--green); margin-bottom: 4px; }
+       .milestone-label {
+           font-family: 'Orbitron', monospace;
+           font-size: 0.52rem;
+           letter-spacing: 0.06em;
+           color: var(--text-dim);
+       }
+       .milestone-badge.unlocked .milestone-label { color: var(--green); }
+
+       .quit-reset-btn {
+           width: 100%;
+           padding: 14px;
+           background: transparent;
+           border: 1px solid rgba(255,150,60,0.4);
+           color: #ffab66;
+           font-family: 'Orbitron', monospace;
+           font-size: 0.66rem;
+           letter-spacing: 0.22em;
+           cursor: pointer;
+           transition: all 0.25s;
+           margin-top: 4px;
+       }
+       .quit-reset-btn:hover {
+           background: rgba(255,150,60,0.08);
+           box-shadow: 0 0 20px rgba(255,150,60,0.25);
+       }
+
+       .quit-log-item {
+           display: flex;
+           gap: 10px;
+           padding: 10px 0;
+           border-bottom: 1px solid var(--border);
+       }
+       .quit-log-item:last-child { border-bottom: none; }
+       .quit-log-dot {
+           width: 8px; height: 8px;
+           border-radius: 50%;
+           background: var(--green);
+           margin-top: 5px;
+           flex-shrink: 0;
+           box-shadow: 0 0 6px var(--green);
+       }
+       .quit-log-item.reset .quit-log-dot { background: #ffab66; box-shadow: 0 0 6px #ffab66; }
+       .quit-log-body { flex: 1; }
+       .quit-log-note { font-size: 0.76rem; color: var(--text); }
+       .quit-log-date {
+           font-size: 0.6rem;
+           color: var(--text-dim);
+           font-family: 'Orbitron', monospace;
+           margin-top: 2px;
+       }
+
+       .loading-note {
+           text-align: center;
+           color: var(--text-dim);
+           padding: 40px 20px;
+           font-size: 0.75rem;
+           letter-spacing: 0.15em;
+           font-family: 'Orbitron', monospace;
+       }
+
+       ::-webkit-scrollbar { width: 4px; }
+       ::-webkit-scrollbar-track { background: var(--bg); }
+       ::-webkit-scrollbar-thumb { background: var(--border); }
+       ::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.3); }
+
+       .app {
+           padding-bottom: max(80px, env(safe-area-inset-bottom, 80px));
+       }
+
+       @media (max-width: 500px) {
+           .logo { font-size: 1.8rem; letter-spacing: 0.2em; }
+           .tagline { font-size: 0.58rem; letter-spacing: 0.3em; }
+           .date-badge { font-size: 0.48rem; }
+
+           .nav { gap: 4px; }
+           .nav-btn { font-size: 0.44rem; letter-spacing: 0.05em; padding: 8px 3px 6px; }
+           .nav-icon { font-size: 0.75rem; }
+
+           .day-btn { padding: 12px 6px; }
+           .day-icon { font-size: 1.3rem; margin-bottom: 3px; }
+           .day-label { font-size: 0.62rem; }
+           .day-sub { font-size: 0.52rem; }
+
+           .ex-name { font-size: 0.9rem; }
+           .ex-target { font-size: 0.55rem; }
+           .set-dot { width: 36px; height: 36px; font-size: 0.65rem; }
+
+           .ex-inputs { flex-direction: column; }
+           .ex-input { width: 100%; }
+
+           .rest-tips { grid-template-columns: 1fr; }
+           .stats-top  { grid-template-columns: repeat(3, 1fr); }
+           .flex-tips  { grid-template-columns: 1fr; }
+           .milestone-grid { grid-template-columns: repeat(2, 1fr); }
+           .quit-streak-number { font-size: 2.6rem; }
+           .quit-sub-stats { grid-template-columns: repeat(3, 1fr); }
+
+           .cycle-label { font-size: 0.5rem; min-width: 36px; }
+           .cycle-status { font-size: 0.5rem; }
+           .cycle-dot { width: 16px; height: 16px; }
+
+           .log-btn { font-size: 0.68rem; letter-spacing: 0.2em; padding: 14px; }
+
+           .history-day { font-size: 0.62rem; }
+           .history-date { font-size: 0.55rem; }
+           .history-exercises { font-size: 0.7rem; }
+           .stat-number { font-size: 1.6rem; }
+           .stat-label { font-size: 0.52rem; }
+       }
+
+       @media (max-width: 360px) {
+           .nav-btn { font-size: 0.38rem; padding: 6px 2px 5px; }
+           .nav-icon { font-size: 0.68rem; margin-bottom: 2px; }
+       }
+   </style>
+</head>
+<body>
+   <div class="scan-beam"></div>
+   <div class="corner corner-tl"></div>
+   <div class="corner corner-tr"></div>
+   <div class="corner corner-bl"></div>
+   <div class="corner corner-br"></div>
+
+   <div class="app">
+       <header>
+           <div class="header-inner">
+               <div class="date-badge" id="dateBadge"></div>
+               <div class="logo">APEX</div>
+               <div class="tagline">Training Protocol // Calisthenics System</div>
+               <div class="diag-badge" id="diagBadge"></div>
+           </div>
+       </header>
+
+       <nav class="nav">
+           <button class="nav-btn active" onclick="switchView('workout', this)">
+               <span class="nav-icon">⚡</span>WORKOUT
+           </button>
+           <button class="nav-btn" onclick="switchView('history', this)">
+               <span class="nav-icon">📡</span>HISTORY
+           </button>
+           <button class="nav-btn" onclick="switchView('stats', this)">
+               <span class="nav-icon">📊</span>STATS
+           </button>
+           <button class="nav-btn" onclick="switchView('flex', this)" style="--nav-active-color:var(--teal);--nav-active-glow:var(--teal-glow);--nav-active-dim:var(--teal-dim);">
+               <span class="nav-icon">🧘</span>FLEXIBILITY
+           </button>
+           <button class="nav-btn" onclick="switchView('quit', this)" style="--nav-active-color:var(--green);--nav-active-glow:rgba(0,230,118,0.35);--nav-active-dim:rgba(0,230,118,0.1);">
+               <span class="nav-icon">🌱</span>QUIT
+           </button>
+       </nav>
+
+       <div class="view active" id="view-workout">
+           <div class="restore-banner" onclick="restoreBackup()">
+               <span class="icon">⏪</span>
+               <span><strong>RESTORE BACKUP</strong> — tap if today's logs didn't carry over</span>
+           </div>
+
+           <div class="day-selector">
+               <div class="day-btn active" data-day="push" onclick="selectDay('push')">
+                   <span class="day-icon">💪</span>
+                   <div class="day-label">PUSH</div>
+                   <div class="day-sub">Chest · Triceps · Delts</div>
+               </div>
+               <div class="day-btn" data-day="pull" onclick="selectDay('pull')">
+                   <span class="day-icon">🦾</span>
+                   <div class="day-label">PULL</div>
+                   <div class="day-sub">Back · Biceps · Rhomboids</div>
+               </div>
+               <div class="day-btn" data-day="legs" onclick="selectDay('legs')">
+                   <span class="day-icon">🦵</span>
+                   <div class="day-label">LEGS</div>
+                   <div class="day-sub">Quads · Hamstrings · Calves</div>
+               </div>
+           </div>
+
+           <div id="cycle-bar" class="cycle-bar"></div>
+
+           <div id="rest-card" class="rest-day-card" style="display:none">
+               <span class="rest-icon">🌙</span>
+               <div class="rest-title">REST DAY</div>
+               <div class="rest-sub">You've hit 3 workouts. Your muscles grow during recovery — don't skip this.</div>
+               <div class="rest-tips">
+                   <div class="rest-tip"><strong>SLEEP</strong>8–9 hrs if possible. Most muscle repair happens in deep sleep.</div>
+                   <div class="rest-tip"><strong>EAT</strong>Keep protein high (~0.8–1g per lb bodyweight) even on rest days.</div>
+                   <div class="rest-tip"><strong>MOBILITY</strong>Light stretching or the flexibility routine is perfect today.</div>
+               </div>
+               <button class="rest-log-btn" onclick="logRestDay()">✓ &nbsp; LOG REST DAY</button>
+               <span class="skip-rest" onclick="skipRest()">I'm training anyway →</span>
+           </div>
+
+           <div class="overload-banner">
+               <span class="icon">⚠</span>
+               <span><strong>OVERLOAD RULE:</strong> Once you hit 4 × 6–8 reps consistently → add weight or progress the variation</span>
+           </div>
+
+           <div id="exercise-list"><div class="loading-note">◈ LOADING PROTOCOL...</div></div>
+
+           <button class="log-btn" onclick="logWorkout()">
+               <span>▶ &nbsp; LOG WORKOUT</span>
+           </button>
+       </div>
+
+       <div class="view" id="view-history">
+           <div class="history-controls">
+               <div class="section-title">◈ &nbsp; TRAINING LOG</div>
+               <button class="danger-btn" onclick="clearHistory()">✕ CLEAR ALL</button>
+           </div>
+           <div id="history-list"></div>
+       </div>
+
+       <div class="view" id="view-flex">
+           <div id="flex-tracker" class="flex-tracker"></div>
+
+           <div class="flex-header">
+               <div class="flex-meta">
+                   <span class="flex-badge">🧘 FLEXIBILITY TRAINING</span>
+               </div>
+               <div class="flex-title">Full Body Flexibility & Mobility Routine</div>
+               <div class="flex-desc">// Follow along with the video — build the range of motion your calisthenics training demands</div>
+           </div>
+
+           <div class="video-wrapper" id="ytWrapper" onclick="window.open('https://www.youtube.com/watch?v=16u9UJekrG0','_blank')">
+               <img src="https://img.youtube.com/vi/16u9UJekrG0/hqdefault.jpg" alt="Flexibility Training">
+               <div class="play-overlay">
+                   <div class="play-circle">▶</div>
+                   <div class="play-label">WATCH ON YOUTUBE</div>
+               </div>
+           </div>
+           <a class="yt-open-btn" href="https://www.youtube.com/watch?v=16u9UJekrG0" target="_blank">
+               <div class="yt-icon">▶</div>
+               OPEN IN YOUTUBE
+           </a>
+
+           <div class="flex-tips">
+               <div class="flex-tip">
+                   <span class="flex-tip-icon">🔥</span>
+                   <span class="flex-tip-label">WHEN TO DO IT</span>
+                   <div class="flex-tip-text">After any workout, or on a rest day. Never stretch cold muscles.</div>
+               </div>
+               <div class="flex-tip">
+                   <span class="flex-tip-icon">⏱</span>
+                   <span class="flex-tip-label">HOLD TIME</span>
+                   <div class="flex-tip-text">30–60 seconds per stretch. Breathe through the tension, don't force it.</div>
+               </div>
+               <div class="flex-tip">
+                   <span class="flex-tip-icon">📅</span>
+                   <span class="flex-tip-label">CONSISTENCY</span>
+                   <div class="flex-tip-text">Daily flexibility work compounds fast. Even 10 min/day matters.</div>
+               </div>
+           </div>
+       </div>
+
+       <div class="view" id="view-stats">
+           <div class="stats-top" id="stats-cards"></div>
+           <div class="chart-panel">
+               <div class="chart-title">◈ &nbsp; Sessions by Day Type</div>
+               <div class="bar-chart" id="bar-chart"></div>
+           </div>
+           <div class="breakdown" id="breakdown"></div>
+           <div class="chart-panel" style="margin-top:18px;margin-bottom:0">
+               <div id="strength-panel"></div>
+           </div>
+           <div class="chart-panel" style="margin-top:18px">
+               <div class="chart-title">◈ &nbsp; Save Link (recommended)</div>
+               <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:14px;line-height:1.6">// Your data lives in this link's URL, not in storage. Copy it and bookmark it (or save it in Notes) — opening that exact link brings your data back automatically, even if this device's storage keeps failing.</div>
+               <button class="log-btn" style="border-color:var(--green);color:var(--green);margin-top:0" onclick="copySaveLink()"><span>🔗 &nbsp; COPY SAVE LINK</span></button>
+           </div>
+           <div class="chart-panel" style="margin-top:18px">
+               <div class="chart-title">◈ &nbsp; Backup Code (fallback)</div>
+               <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:14px;line-height:1.6">// Same idea as a text code instead of a link — copy it somewhere before closing, paste it back to restore.</div>
+               <div style="display:flex;gap:8px">
+                   <button class="quit-secondary-btn" style="flex:1;padding:12px 8px;font-size:0.62rem" onclick="copyBackup()">📋 &nbsp; COPY BACKUP</button>
+                   <button class="quit-secondary-btn" style="flex:1;padding:12px 8px;font-size:0.62rem" onclick="restoreBackup()">⏪ &nbsp; RESTORE</button>
+               </div>
+           </div>
+       </div>
+       <div class="view" id="view-quit">
+           <div id="quit-content"><div class="loading-note">◈ LOADING...</div></div>
+       </div>
+   </div>
+
+   <div class="toast" id="toast"></div>
+
+   <script>
+   // ═══════════════════════════════════════
+   // DATA
+   // ═══════════════════════════════════════
+   const WORKOUTS = {
+       push: {
+           label: 'PUSH',
+           accent: '#ff6d00',
+           exercises: [
+               { id:'p1', name:'Weighted Dips (Heavy)',  sets:5, reps:'3–6',   weighted:true,  note:'Max weight where you can hit 3–6 reps' },
+               { id:'p2', name:'Weighted Dips (Medium)', sets:2, reps:'6–8',   weighted:true,  note:'~Half the heavy weight' },
+               { id:'p3', name:'Bodyweight Dips',        sets:2, reps:'8–10',  weighted:false, note:'Finish strong — stay explosive' },
+               { id:'p4', name:'Pike Push-ups',          sets:5, reps:'8–12',  weighted:false, note:'Hits front delts — do what you can manage' },
+               { id:'p5', name:'Incline Push-ups',       sets:5, reps:'12–25', weighted:false, note:'Upper chest focus' },
+           ]
+       },
+       pull: {
+           label: 'PULL',
+           accent: '#00e5ff',
+           exercises: [
+               { id:'pu1', name:'Weighted Pull-ups (Heavy)', sets:5, reps:'3–6',   weighted:true,  note:'Keep 1 rep in reserve each set' },
+               { id:'pu2', name:'Chin-ups (Medium)',         sets:2, reps:'6–8',   weighted:true,  note:'~Half the weight; supinated grip hits biceps harder' },
+               { id:'pu3', name:'Bodyweight Pull-ups',       sets:2, reps:'8–10',  weighted:false, note:'Explosive reps — full range of motion' },
+               { id:'pu4', name:'Bicep Curls',               sets:4, reps:'8–12',  weighted:true,  note:'Supinate fully at the top; control the negative' },
+               { id:'pu5', name:'Seated Zottman Curls',     sets:3, reps:'10–12', weighted:true,  note:'Curl up supinated, rotate to pronated on the way down' },
+           ]
+       },
+       legs: {
+           label: 'LEGS',
+           accent: '#d500f9',
+           exercises: [
+               { id:'l1', name:'Bodyweight Squats',     sets:5, reps:'15–20', weighted:false, note:'Progress to jump squats once easy' },
+               { id:'l2', name:'Quad Extensions',       sets:4, reps:'10–15', weighted:true,  note:'Full extension at the top, slow on the way down' },
+               { id:'l3', name:'Seated Hamstring Curls',sets:4, reps:'10–12', weighted:true,  note:'Squeeze hard at full contraction, control the negative' },
+               { id:'l5', name:'Calf Raises',           sets:4, reps:'15–20', weighted:false, note:'Go single-leg once easy' },
+           ]
+       }
+   };
+
+   // ═══════════════════════════════════════
+   // PERSISTENT STATE
+   // Uses localStorage only. Claude's own artifact storage (window.storage)
+   // requires the artifact to be published to work at all, and was
+   // throwing errors here regardless — so it's not used. localStorage is
+   // a plain browser API that works the moment this page is open, inside
+   // Claude's preview or standalone, published or not.
+   // ═══════════════════════════════════════
+   const STORAGE_PREFIX = 'apex_';
+   let storageBroken = false; // true if even localStorage is unavailable (e.g. private browsing)
+
+   const storageAdapter = {
+       async get(key) {
+           try {
+               const raw = localStorage.getItem(STORAGE_PREFIX + key);
+               return raw !== null ? { key, value: raw } : null;
+           } catch (e) {
+               console.error('localStorage read failed', e);
+               storageBroken = true;
+               return null;
+           }
+       },
+       async set(key, value) {
+           try {
+               localStorage.setItem(STORAGE_PREFIX + key, value);
+               storageBroken = false;
+               return { key, value };
+           } catch (e) {
+               console.error('localStorage write failed', e);
+               storageBroken = true;
+               throw e; // let caller's catch handle user-facing messaging
+           }
+       }
+   };
+
+   const APP = { history: [], order: {}, flex: null, quit: null, ready: false };
+
+   async function loadAppState() {
+       try {
+           const h = await storageAdapter.get('history');
+           APP.history = h ? JSON.parse(h.value) : [];
+       } catch { APP.history = []; }
+
+       try {
+           const o = await storageAdapter.get('order');
+           APP.order = o ? JSON.parse(o.value) : {};
+       } catch { APP.order = {}; }
+
+       try {
+           const f = await storageAdapter.get('flex');
+           APP.flex = f ? JSON.parse(f.value) : null;
+       } catch { APP.flex = null; }
+
+       try {
+           const q = await storageAdapter.get('quit');
+           APP.quit = q ? JSON.parse(q.value) : null;
+       } catch { APP.quit = null; }
+
+       APP.ready = true;
+   }
+
+   async function persistHistory() {
+       try { await storageAdapter.set('history', JSON.stringify(APP.history)); autoBackup(); updateSaveLink(); }
+       catch (e) { console.error('Failed to save history', e); autoBackup(); updateSaveLink(); showToast('AUTO-SAVE FAILED — BACKUP COPIED INSTEAD', true); }
+   }
+   async function persistOrder() {
+       try { await storageAdapter.set('order', JSON.stringify(APP.order)); updateSaveLink(); }
+       catch (e) { console.error('Failed to save order', e); }
+   }
+   async function persistFlex() {
+       try { await storageAdapter.set('flex', JSON.stringify(APP.flex)); autoBackup(); updateSaveLink(); }
+       catch (e) { console.error('Failed to save flex data', e); autoBackup(); updateSaveLink(); showToast('AUTO-SAVE FAILED — BACKUP COPIED INSTEAD', true); }
+   }
+   async function persistQuit() {
+       try { await storageAdapter.set('quit', JSON.stringify(APP.quit)); autoBackup(); updateSaveLink(); }
+       catch (e) { console.error('Failed to save quit data', e); autoBackup(); updateSaveLink(); showToast('AUTO-SAVE FAILED — BACKUP COPIED INSTEAD', true); }
+   }
+
+   // ═══════════════════════════════════════
+   // MANUAL BACKUP / RESTORE
+   // A safety net that doesn't depend on window.storage or localStorage
+   // working at all — the person copies a text code out and pastes it
+   // back in, so data survives even if this device's storage is broken.
+   // autoBackup() runs silently after every log, so on devices where
+   // real storage is broken, the clipboard becomes the save file —
+   // no extra taps required to create it, only to restore it.
+   // ═══════════════════════════════════════
+   function buildBackupCode() {
+       return JSON.stringify({
+           v: 1,
+           history: APP.history,
+           order: APP.order,
+           flex: APP.flex,
+           quit: APP.quit
+       });
+   }
+
+   // Silent — runs after every save attempt. Never shows an error;
+   // this is a bonus safety net, not something that should interrupt.
+   async function autoBackup() {
+       try { await navigator.clipboard.writeText(buildBackupCode()); }
+       catch { /* clipboard blocked — nothing we can do silently */ }
+   }
+
+   async function copyBackup() {
+       const code = buildBackupCode();
+       try {
+           await navigator.clipboard.writeText(code);
+           showToast('BACKUP COPIED — PASTE IT SOMEWHERE SAFE');
+       } catch (e) {
+           // Clipboard API blocked (common in sandboxed views) — fall back
+           // to a prompt so the text is still selectable/copyable by hand.
+           window.prompt('Copy this backup code (Ctrl/Cmd+C):', code);
+       }
+   }
+
+   function restoreBackup() {
+       const code = window.prompt('Paste your backup code:');
+       if (!code) return;
+       let data;
+       try {
+           data = JSON.parse(code);
+       } catch {
+           showToast('INVALID BACKUP CODE', true);
+           return;
+       }
+       if (!data || typeof data !== 'object') {
+           showToast('INVALID BACKUP CODE', true);
+           return;
+       }
+       if (!confirm('Restore this backup? It will replace what\'s currently loaded here.')) return;
+
+       APP.history = Array.isArray(data.history) ? data.history : [];
+       APP.order   = data.order && typeof data.order === 'object' ? data.order : {};
+       APP.flex    = data.flex || null;
+       APP.quit    = data.quit || null;
+
+       persistHistory();
+       persistOrder();
+       persistFlex();
+       persistQuit();
+
+       renderExercises();
+       showToast('BACKUP RESTORED ✓');
+   }
+
+   // ═══════════════════════════════════════
+   // URL-ENCODED SAVE LINK
+   // Doesn't touch any storage API at all — the data lives directly in
+   // the page's own URL (after the #). Bookmark the link (or save it in
+   // Notes) and opening that exact link again puts your data back
+   // automatically on load, no paste step required. This works even in
+   // environments where every storage API is sandboxed or wiped between
+   // opens, because the URL itself is the save file.
+   // ═══════════════════════════════════════
+   function encodeState(obj) {
+       return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+   }
+   function decodeState(str) {
+       return JSON.parse(decodeURIComponent(escape(atob(str))));
+   }
+
+   // Keeps the current tab's URL in sync with the latest data. Uses
+   // replaceState so it doesn't spam browser history on every log.
+   function updateSaveLink() {
+       try {
+           const encoded = encodeState({
+               v: 1, history: APP.history, order: APP.order, flex: APP.flex, quit: APP.quit
+           });
+           history.replaceState(null, '', '#backup=' + encoded);
+       } catch (e) { console.error('Failed to update save link', e); }
+   }
+
+   // Returns true if state was found and loaded from the URL.
+   function loadFromHash() {
+       try {
+           const hash = window.location.hash;
+           if (!hash || !hash.startsWith('#backup=')) return false;
+           const data = decodeState(hash.slice('#backup='.length));
+           APP.history = Array.isArray(data.history) ? data.history : [];
+           APP.order   = data.order && typeof data.order === 'object' ? data.order : {};
+           APP.flex    = data.flex || null;
+           APP.quit    = data.quit || null;
+           return true;
+       } catch (e) {
+           console.error('Failed to load from URL', e);
+           return false;
+       }
+   }
+
+   async function copySaveLink() {
+       updateSaveLink();
+       const link = window.location.href;
+       try {
+           await navigator.clipboard.writeText(link);
+           showToast('LINK COPIED — BOOKMARK IT TO RESTORE');
+       } catch (e) {
+           window.prompt('Bookmark this link (or save it) — opening it restores your data:', link);
+       }
+   }
+
+   // ═══════════════════════════════════════
+   // SESSION STATE (in-memory only — resets on reload, same as original)
+   // ═══════════════════════════════════════
+   let currentDay = 'push';
+   let session = {};
+
+   function initSession() {
+       session = {};
+       Object.values(WORKOUTS).forEach(day =>
+           day.exercises.forEach(ex => {
+               session[ex.id] = { sets: Array(ex.sets).fill(false), weight: '', reps: '' };
+           })
+       );
+   }
+
+   // ═══════════════════════════════════════
+   // CYCLE / REST DAY LOGIC
+   // ═══════════════════════════════════════
+   function getCyclePosition() {
+       let count = 0;
+       for (const entry of APP.history) {
+           if (entry.day === 'rest') return count;
+           count++;
+           if (count >= 3) return 3;
+       }
+       return Math.min(count, 3);
+   }
+
+   function renderCycleBar() {
+       const pos    = getCyclePosition();
+       const isRest = pos >= 3;
+       const color  = isRest ? '#ff4444' : '#00e676';
+       const dots   = [1,2,3].map(i => {
+           const filled = i <= pos;
+           return `<div class="cycle-dot" style="${filled ? `background:${color};box-shadow:0 0 7px ${color};border-color:${color};` : ''}"></div>`;
+       }).join('');
+       const status = isRest
+           ? `<span style="color:#ff4444">⚠ &nbsp; REST DAY DUE</span>`
+           : `<span style="color:#00e676">${pos}/3 WORKOUTS</span>`;
+
+       document.getElementById('cycle-bar').innerHTML = `
+           <div class="cycle-indicator">
+               <div class="cycle-label">CYCLE</div>
+               <div class="cycle-dots">${dots}</div>
+               <div class="cycle-status">${status}</div>
+           </div>`;
+
+       document.getElementById('rest-card').style.display = isRest ? 'block' : 'none';
+   }
+
+   function logRestDay() {
+       const entry = {
+           id:        Date.now(),
+           day:       'rest',
+           label:     'REST',
+           date:      new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' }),
+           timestamp: Date.now(),
+           exercises: []
+       };
+       APP.history.unshift(entry);
+       persistHistory();
+       renderCycleBar();
+       showToast('REST DAY LOGGED — STREAK PROTECTED');
+   }
+
+   function skipRest() {
+       document.getElementById('rest-card').style.display = 'none';
+   }
+
+   // ═══════════════════════════════════════
+   // DRAG-TO-REORDER
+   // ═══════════════════════════════════════
+   function getOrder(dayKey) {
+       return APP.order[dayKey] || WORKOUTS[dayKey].exercises.map(e => e.id);
+   }
+   function saveOrder(dayKey, ids) {
+       APP.order[dayKey] = ids;
+       persistOrder();
+   }
+   function getOrderedExercises(dayKey) {
+       const order = getOrder(dayKey);
+       const map   = Object.fromEntries(WORKOUTS[dayKey].exercises.map(e => [e.id, e]));
+       return order.map(id => map[id]).filter(Boolean);
+   }
+
+   function attachDrag() {
+       const list  = document.getElementById('exercise-list');
+       const cards = [...list.querySelectorAll('.exercise-card')];
+
+       let dragSrc = null;
+       cards.forEach(card => {
+           const handle = card.querySelector('.drag-handle');
+           if (!handle) return;
+
+           handle.addEventListener('mousedown', () => card.setAttribute('draggable', 'true'));
+           document.addEventListener('mouseup', () => card.removeAttribute('draggable'), { once: true });
+
+           card.addEventListener('dragstart', e => {
+               dragSrc = card;
+               e.dataTransfer.effectAllowed = 'move';
+               setTimeout(() => card.classList.add('dragging'), 0);
+           });
+           card.addEventListener('dragend', () => {
+               card.removeAttribute('draggable');
+               card.classList.remove('dragging');
+               cards.forEach(c => c.classList.remove('drag-over'));
+               dragSrc = null;
+           });
+           card.addEventListener('dragover', e => {
+               e.preventDefault();
+               if (card !== dragSrc) {
+                   cards.forEach(c => c.classList.remove('drag-over'));
+                   card.classList.add('drag-over');
+               }
+           });
+           card.addEventListener('dragleave', e => {
+               if (!card.contains(e.relatedTarget)) card.classList.remove('drag-over');
+           });
+           card.addEventListener('drop', e => {
+               e.preventDefault();
+               if (!dragSrc || dragSrc === card) return;
+               const order = getOrder(currentDay);
+               const from  = order.indexOf(dragSrc.dataset.exid);
+               const to    = order.indexOf(card.dataset.exid);
+               if (from < 0 || to < 0) return;
+               order.splice(from, 1);
+               order.splice(to, 0, dragSrc.dataset.exid);
+               saveOrder(currentDay, order);
+               renderExercises();
+           });
+       });
+
+       let touchSrc    = null;
+       let touchGhost  = null;
+       let touchTimer  = null;
+       let touchTarget = null;
+
+       cards.forEach(card => {
+           card.addEventListener('touchstart', e => {
+               touchTimer = setTimeout(() => {
+                   touchSrc = card;
+                   const rect = card.getBoundingClientRect();
+                   touchGhost = card.cloneNode(true);
+                   Object.assign(touchGhost.style, {
+                       position:  'fixed',
+                       top:       rect.top + 'px',
+                       left:      rect.left + 'px',
+                       width:     rect.width + 'px',
+                       opacity:   '0.88',
+                       zIndex:    '9999',
+                       pointerEvents: 'none',
+                       transform: 'scale(1.03)',
+                       boxShadow: '0 10px 40px rgba(0,229,255,0.25)',
+                       transition: 'none',
+                   });
+                   document.body.appendChild(touchGhost);
+                   card.style.opacity = '0.2';
+                   if (navigator.vibrate) navigator.vibrate(30);
+               }, 300);
+           }, { passive: true });
+
+           card.addEventListener('touchmove', e => {
+               if (!touchGhost) { clearTimeout(touchTimer); return; }
+               e.preventDefault();
+               const t = e.touches[0];
+               touchGhost.style.top  = (t.clientY - touchGhost.offsetHeight / 2) + 'px';
+               touchGhost.style.left = (t.clientX - touchGhost.offsetWidth  / 2) + 'px';
+               touchGhost.style.display = 'none';
+               const under = document.elementFromPoint(t.clientX, t.clientY);
+               touchGhost.style.display = '';
+               const tc = under?.closest?.('.exercise-card');
+               cards.forEach(c => c.classList.remove('drag-over'));
+               touchTarget = (tc && tc !== touchSrc) ? tc : null;
+               if (touchTarget) touchTarget.classList.add('drag-over');
+           }, { passive: false });
+
+           const endTouch = () => {
+               clearTimeout(touchTimer);
+               if (!touchGhost) return;
+               document.body.removeChild(touchGhost);
+               touchGhost = null;
+               if (touchSrc) touchSrc.style.opacity = '';
+               cards.forEach(c => c.classList.remove('drag-over'));
+               if (touchTarget && touchSrc) {
+                   const order = getOrder(currentDay);
+                   const from  = order.indexOf(touchSrc.dataset.exid);
+                   const to    = order.indexOf(touchTarget.dataset.exid);
+                   if (from >= 0 && to >= 0) {
+                       order.splice(from, 1);
+                       order.splice(to, 0, touchSrc.dataset.exid);
+                       saveOrder(currentDay, order);
+                       renderExercises();
+                   }
+               }
+               touchSrc = touchTarget = null;
+           };
+           card.addEventListener('touchend',    endTouch, { passive: true });
+           card.addEventListener('touchcancel', endTouch, { passive: true });
+       });
+   }
+
+   // ═══════════════════════════════════════
+   // RENDER EXERCISES
+   // ═══════════════════════════════════════
+   function renderExercises() {
+       const day     = WORKOUTS[currentDay];
+       const ordered = getOrderedExercises(currentDay);
+       document.getElementById('exercise-list').innerHTML =
+           ordered.map(ex => buildCard(ex, day)).join('');
+       renderCycleBar();
+       attachDrag();
+   }
+
+   function buildCard(ex, day) {
+       const s      = session[ex.id];
+       const done   = s.sets.filter(Boolean).length;
+       const full   = done === ex.sets;
+
+       const dots = s.sets.map((on, i) => `
+           <div class="set-dot${on?' done':''}"
+                style="${on ? `background:${day.accent};box-shadow:0 0 8px ${day.accent};` : `border-color:${day.accent};`}"
+                onclick="toggleSet('${ex.id}',${i})">
+               ${on ? '✓' : i+1}
+           </div>`).join('');
+
+       const weightInput = ex.weighted ? `
+           <div class="input-group">
+               <div class="input-label">Weight</div>
+               <input class="ex-input" type="text" placeholder="lbs / kg"
+                   value="${s.weight}"
+                   style="border-color:${s.weight?day.accent:'var(--border)'}"
+                   onchange="updateField('${ex.id}','weight',this.value)"
+                   onfocus="this.style.borderColor='${day.accent}'"
+                   onblur="this.style.borderColor=this.value?'${day.accent}':'var(--border)'">
+           </div>` : '';
+
+       return `
+       <div class="exercise-card${full?' completed':''}" id="card-${ex.id}" data-exid="${ex.id}"
+            style="border-left-color:${full?'var(--green)':day.accent}">
+           <div class="drag-handle" title="Hold and drag to reorder">⠿⠿</div>
+           <div class="ex-header">
+               <div>
+                   <div class="ex-name">${ex.name}</div>
+                   ${full ? '<div class="ex-done-badge">✓ COMPLETE</div>' : ''}
+               </div>
+               <div class="ex-target" style="color:${day.accent}">${ex.sets} SETS × ${ex.reps}</div>
+           </div>
+           ${ex.note ? `<div class="ex-note">// ${ex.note}</div>` : ''}
+           <div class="set-row">
+               <div class="set-label">SETS</div>
+               ${dots}
+           </div>
+           <div class="ex-inputs">
+               ${weightInput}
+               <div class="input-group">
+                   <div class="input-label">Reps Done</div>
+                   <input class="ex-input" type="text" placeholder="${ex.reps}"
+                       value="${s.reps}"
+                       style="border-color:${s.reps?day.accent:'var(--border)'}"
+                       onchange="updateField('${ex.id}','reps',this.value)"
+                       onfocus="this.style.borderColor='${day.accent}'"
+                       onblur="this.style.borderColor=this.value?'${day.accent}':'var(--border)'">
+               </div>
+           </div>
+       </div>`;
+   }
+
+   // ═══════════════════════════════════════
+   // INTERACTIONS
+   // ═══════════════════════════════════════
+   function selectDay(day) {
+       currentDay = day;
+       document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+       document.querySelector(`.day-btn[data-day="${day}"]`).classList.add('active');
+       renderExercises();
+   }
+
+   function toggleSet(exId, idx) {
+       session[exId].sets[idx] = !session[exId].sets[idx];
+       renderExercises();
+   }
+
+   function updateField(exId, field, val) {
+       session[exId][field] = val;
+   }
+
+   function logWorkout() {
+       const day = WORKOUTS[currentDay];
+       const entry = {
+           id:        Date.now(),
+           day:       currentDay,
+           label:     day.label,
+           date:      new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' }),
+           timestamp: Date.now(),
+           exercises: day.exercises.map(ex => ({
+               name:          ex.name,
+               setsCompleted: session[ex.id].sets.filter(Boolean).length,
+               totalSets:     ex.sets,
+               weight:        session[ex.id].weight,
+               reps:          session[ex.id].reps,
+           }))
+       };
+
+       APP.history.unshift(entry);
+       persistHistory();
+
+       day.exercises.forEach(ex => {
+           session[ex.id].sets = Array(ex.sets).fill(false);
+       });
+       renderExercises();
+       showToast('WORKOUT LOGGED ✓');
+   }
+
+   // ═══════════════════════════════════════
+   // HISTORY
+   // ═══════════════════════════════════════
+   function renderHistory() {
+       const history = APP.history;
+       const el = document.getElementById('history-list');
+       if (!history.length) {
+           el.innerHTML = `<div class="history-empty">◈ NO SESSIONS LOGGED YET<br>Complete a workout and hit LOG WORKOUT.</div>`;
+           return;
+       }
+       el.innerHTML = history.map(entry => {
+           if (entry.day === 'rest') {
+               return `
+               <div class="history-item" style="border-left:3px solid #ff4444">
+                   <div class="history-top-row">
+                       <div class="history-day rest">🌙 REST DAY</div>
+                       <div class="history-date">${entry.date}</div>
+                   </div>
+                   <div class="history-exercises" style="color:var(--text-dim);font-style:italic">Recovery — streak protected</div>
+                   <div class="history-footer">
+                       <span class="h-tag rest">REST</span>
+                       <span class="h-tag neutral">STREAK ✓</span>
+                   </div>
+               </div>`;
+           }
+           const totalSets = (entry.exercises||[]).reduce((a,e) => a + e.setsCompleted, 0);
+           const exLines   = (entry.exercises||[])
+               .map(e => {
+                   const extra = [e.weight && e.weight, e.reps && e.reps + ' reps'].filter(Boolean).join(' · ');
+                   return `${e.name}: <strong>${e.setsCompleted}/${e.totalSets}</strong> sets${extra ? ` <span style="opacity:.55">(${extra})</span>` : ''}`;
+               }).join('<br>');
+           return `
+           <div class="history-item">
+               <div class="history-top-row">
+                   <div class="history-day ${entry.day}">${entry.label} DAY</div>
+                   <div class="history-date">${entry.date}</div>
+               </div>
+               <div class="history-exercises">${exLines}</div>
+               <div class="history-footer">
+                   <span class="h-tag ${entry.day}">${entry.label}</span>
+                   <span class="h-tag neutral">${totalSets} SETS</span>
+               </div>
+           </div>`;
+       }).join('');
+   }
+
+   function clearHistory() {
+       if (!confirm('Clear all workout history?')) return;
+       APP.history = [];
+       persistHistory();
+       renderHistory();
+       showToast('HISTORY CLEARED');
+   }
+
+   // ═══════════════════════════════════════
+   // STATS
+   // ═══════════════════════════════════════
+   function renderStats() {
+       const history = APP.history;
+       const counts  = { push:0, pull:0, legs:0, rest:0 };
+       let totalSets = 0;
+       history.forEach(e => {
+           if (counts[e.day] !== undefined) counts[e.day]++;
+           totalSets += (e.exercises||[]).reduce((a,x) => a + x.setsCompleted, 0);
+       });
+       const total = counts.push + counts.pull + counts.legs;
+
+       let streak = 0;
+       const todayMs = new Date().setHours(0,0,0,0);
+       const daySet  = [...new Set(history.map(e => new Date(e.timestamp).setHours(0,0,0,0)))].sort((a,b)=>b-a);
+       for (let i = 0; i < daySet.length; i++) {
+           const diff = Math.round((todayMs - daySet[i]) / 86400000);
+           if (diff <= i + 1) streak++;
+           else break;
+       }
+
+       document.getElementById('stats-cards').innerHTML = `
+           <div class="stat-card streak">
+               <div class="stat-number">${streak}</div>
+               <div class="stat-label">Day Streak</div>
+           </div>
+           <div class="stat-card total">
+               <div class="stat-number">${total}</div>
+               <div class="stat-label">Sessions</div>
+           </div>
+           <div class="stat-card sets">
+               <div class="stat-number">${totalSets}</div>
+               <div class="stat-label">Total Sets</div>
+           </div>`;
+
+       const maxCount = Math.max(...Object.values(counts), 1);
+       document.getElementById('bar-chart').innerHTML =
+           ['push','pull','legs'].map(key => `
+           <div class="bar-wrap">
+               <div class="bar-count" style="color:${WORKOUTS[key].accent}">${counts[key]}</div>
+               <div class="bar-fill ${key}" style="height:${(counts[key]/maxCount)*85}px"></div>
+               <div class="bar-label ${key}">${WORKOUTS[key].label}</div>
+           </div>`).join('');
+
+       document.getElementById('breakdown').innerHTML = `
+           <div class="chart-title" style="margin-bottom:12px">◈ &nbsp; Split Distribution</div>
+           ${['push','pull','legs'].map(key => `
+           <div class="breakdown-row">
+               <div class="br-label ${key}">${WORKOUTS[key].label}</div>
+               <div class="br-bar-track">
+                   <div class="br-bar-fill ${key}" style="width:${total ? (counts[key]/total)*100 : 0}%"></div>
+               </div>
+               <div class="br-count">${total ? Math.round((counts[key]/total)*100) : 0}%</div>
+           </div>`).join('')}`;
+   }
+
+   // ═══════════════════════════════════════
+   // STRENGTH PROGRESSION
+   // Reads the "Weight" field logged against each weighted exercise
+   // over time and tracks whether it's trending up.
+   // ═══════════════════════════════════════
+   function buildStrengthLog() {
+       // Oldest → newest (history is stored newest-first)
+       const chron = [...APP.history].filter(e => e.day !== 'rest').reverse();
+       const byExercise = {};
+       chron.forEach(entry => {
+           (entry.exercises || []).forEach(ex => {
+               const w = parseFloat(ex.weight);
+               if (!ex.weight || isNaN(w)) return;
+               if (!byExercise[ex.name]) byExercise[ex.name] = [];
+               byExercise[ex.name].push({ ts: entry.timestamp, weight: w });
+           });
+       });
+       return byExercise;
+   }
+
+   function exerciseAccent(name) {
+       for (const key of ['push', 'pull', 'legs']) {
+           if (WORKOUTS[key].exercises.some(e => e.name === name)) return WORKOUTS[key].accent;
+       }
+       return '#00e5ff';
+   }
+
+   function fmtWeight(n) {
+       return Number.isInteger(n) ? String(n) : n.toFixed(1);
+   }
+
+   function renderStrengthProgression() {
+       const el = document.getElementById('strength-panel');
+       if (!el) return;
+
+       const log = buildStrengthLog();
+
+       // Keep them in workout-day order (push → pull → legs) rather than
+       // insertion order, so the list reads the same way the workout does.
+       const orderedNames = [];
+       ['push', 'pull', 'legs'].forEach(key => {
+           WORKOUTS[key].exercises.forEach(ex => {
+               if (log[ex.name] && log[ex.name].length) orderedNames.push(ex.name);
+           });
+       });
+
+       if (!orderedNames.length) {
+           el.innerHTML = `
+           <div class="chart-title">◈ &nbsp; Strength Progression</div>
+           <div class="strength-empty">◈ NO WEIGHT DATA YET<br>Log a weight on any weighted lift and it'll start tracking here.</div>`;
+           return;
+       }
+
+       const rows = orderedNames.map(name => {
+           const points = log[name];
+           const color  = exerciseAccent(name);
+           const max    = Math.max(...points.map(p => p.weight));
+           const first  = points[0].weight;
+           const last   = points[points.length - 1].weight;
+           const delta  = last - first;
+
+           const bars = points.slice(-8).map(p => {
+               const h = max > 0 ? Math.max(4, (p.weight / max) * 34) : 4;
+               const isPR = p.weight === max;
+               return `<div class="strength-bar${isPR ? ' pr' : ''}" style="height:${h}px;background:${color};box-shadow:0 0 6px ${color}80;"></div>`;
+           }).join('');
+
+           let deltaHtml;
+           if (points.length < 2 || delta === 0) {
+               deltaHtml = `<span class="strength-delta neutral">— NO CHANGE</span>`;
+           } else if (delta > 0) {
+               deltaHtml = `<span class="strength-delta up">▲ +${fmtWeight(delta)}</span>`;
+           } else {
+               deltaHtml = `<span class="strength-delta down">▼ ${fmtWeight(delta)}</span>`;
+           }
+
+           return `
+           <div class="strength-row">
+               <div class="strength-info">
+                   <div class="strength-name" style="color:${color}">${name}</div>
+                   <div class="strength-meta">${points.length} LOGGED · PR ${fmtWeight(max)}</div>
+               </div>
+               <div class="strength-spark">${bars}</div>
+               <div class="strength-current">
+                   <div class="strength-current-val">${fmtWeight(last)}</div>
+                   ${deltaHtml}
+               </div>
+           </div>`;
+       }).join('');
+
+       el.innerHTML = `
+       <div class="chart-title">◈ &nbsp; Strength Progression</div>
+       ${rows}`;
+   }
+
+   // ═══════════════════════════════════════
+   // QUIT PROGRESS
+   // A day counter is more useful here than a checkbox log: it just
+   // measures time since the last reset, and lets you log a reset
+   // without losing the history of how far you got.
+   // ═══════════════════════════════════════
+   const QUIT_MILESTONES = [
+       { d: 1,   label: '1 DAY'    },
+       { d: 3,   label: '3 DAYS'   },
+       { d: 7,   label: '1 WEEK'   },
+       { d: 14,  label: '2 WEEKS'  },
+       { d: 30,  label: '1 MONTH'  },
+       { d: 60,  label: '2 MONTHS' },
+       { d: 90,  label: '3 MONTHS' },
+       { d: 180, label: '6 MONTHS' },
+       { d: 365, label: '1 YEAR'   },
+   ];
+
+   function currentQuitStreakDays() {
+       if (!APP.quit || !APP.quit.startDate) return 0;
+       return Math.max(0, Math.floor((Date.now() - APP.quit.startDate) / 86400000));
+   }
+
+   function startQuitStreak(daysAgo) {
+       const backfill = Math.max(0, parseInt(daysAgo) || 0);
+       const ts = Date.now() - backfill * 86400000;
+       APP.quit = {
+           startDate: ts,
+           longestStreak: backfill,
+           dailyCost: (APP.quit && APP.quit.dailyCost) || 0,
+           log: [{
+               type: 'start',
+               ts: Date.now(),
+               note: backfill ? `Streak set — started ${backfill} day${backfill === 1 ? '' : 's'} ago` : 'Streak started'
+           }]
+       };
+       persistQuit();
+       renderQuitTab();
+       showToast('STREAK STARTED ✓');
+   }
+
+   function logQuitReset() {
+       if (!APP.quit) return;
+       const days = currentQuitStreakDays();
+       if (!confirm(`Log a reset? Day count restarts from today — nothing is erased, this stays in your timeline.`)) return;
+       APP.quit.longestStreak = Math.max(APP.quit.longestStreak || 0, days);
+       APP.quit.log.unshift({ type: 'relapse', ts: Date.now(), note: `Reset after ${days} day${days === 1 ? '' : 's'}` });
+       APP.quit.startDate = Date.now();
+       persistQuit();
+       renderQuitTab();
+       showToast('LOGGED — DAY 1 STARTS NOW');
+   }
+
+   function updateQuitCost(val) {
+       if (!APP.quit) return;
+       const n = parseFloat(val);
+       APP.quit.dailyCost = isNaN(n) ? 0 : n;
+       persistQuit();
+       renderQuitTab();
+   }
+
+   function renderQuitTab() {
+       const el = document.getElementById('quit-content');
+       if (!el) return;
+
+       if (!APP.quit || !APP.quit.startDate) {
+           el.innerHTML = `
+           <div class="quit-setup">
+               <span class="quit-setup-icon">🌱</span>
+               <div class="quit-setup-title">START YOUR STREAK</div>
+               <div class="quit-setup-sub">Track your progress quitting weed, one day at a time. No judgment if you reset — the counter's here to show you the trend, not keep score.</div>
+               <button class="quit-primary-btn" onclick="startQuitStreak(0)">✓ &nbsp; I'M STARTING TODAY</button>
+               <div class="quit-backfill">
+                   <div class="input-label" style="margin-bottom:8px">Already a few days in? Backfill your start:</div>
+                   <div style="display:flex;gap:8px">
+                       <input class="ex-input" type="number" min="0" id="backfillDays" placeholder="Days ago" style="width:100%">
+                       <button class="quit-secondary-btn" onclick="startQuitStreak(document.getElementById('backfillDays').value)">SET</button>
+                   </div>
+               </div>
+           </div>`;
+           return;
+       }
+
+       const days     = currentQuitStreakDays();
+       const longest  = Math.max(APP.quit.longestStreak || 0, days);
+       const resets   = (APP.quit.log || []).filter(l => l.type === 'relapse').length;
+       const saved    = (APP.quit.dailyCost || 0) * days;
+
+       const milestoneHtml = QUIT_MILESTONES.map(m => {
+           const unlocked = days >= m.d;
+           return `
+           <div class="milestone-badge${unlocked ? ' unlocked' : ''}">
+               <div class="milestone-icon">${unlocked ? '✓' : '○'}</div>
+               <div class="milestone-label">${m.label}</div>
+           </div>`;
+       }).join('');
+
+       const logHtml = (APP.quit.log || []).slice(0, 20).map(entry => {
+           const dateStr = new Date(entry.ts).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+           const isReset = entry.type === 'relapse';
+           return `
+           <div class="quit-log-item${isReset ? ' reset' : ''}">
+               <div class="quit-log-dot"></div>
+               <div class="quit-log-body">
+                   <div class="quit-log-note">${entry.note}</div>
+                   <div class="quit-log-date">${dateStr}</div>
+               </div>
+           </div>`;
+       }).join('');
+
+       el.innerHTML = `
+       <div class="quit-streak-card">
+           <div class="quit-streak-label">DAYS CLEAN</div>
+           <div class="quit-streak-number">${days}</div>
+           <div class="quit-streak-since">Since ${new Date(APP.quit.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+       </div>
+
+       <div class="quit-sub-stats">
+           <div class="stat-card total">
+               <div class="stat-number" style="color:var(--green)">${longest}</div>
+               <div class="stat-label">Longest Streak</div>
+           </div>
+           <div class="stat-card sets">
+               <div class="stat-number" style="color:var(--purple)">${resets}</div>
+               <div class="stat-label">Resets Logged</div>
+           </div>
+           <div class="stat-card streak">
+               <div class="stat-number" style="color:var(--cyan);font-size:1.35rem">$${saved.toFixed(0)}</div>
+               <div class="stat-label">Est. Saved</div>
+           </div>
+       </div>
+
+       <div class="chart-panel">
+           <div class="chart-title">◈ &nbsp; Milestones</div>
+           <div class="milestone-grid">${milestoneHtml}</div>
+       </div>
+
+       <div class="chart-panel">
+           <div class="chart-title">◈ &nbsp; Daily Cost Estimate</div>
+           <div style="display:flex;gap:10px;align-items:center">
+               <span style="font-family:'Orbitron',monospace;font-size:0.75rem;color:var(--text-dim)">$</span>
+               <input class="ex-input" type="number" min="0" step="0.5" style="width:100%" value="${APP.quit.dailyCost || ''}" placeholder="e.g. 15"
+                   onchange="updateQuitCost(this.value)">
+           </div>
+           <div style="font-size:0.68rem;color:var(--text-dim);margin-top:10px;line-height:1.5">// Roughly what you used to spend per day — used to estimate savings above</div>
+       </div>
+
+       <button class="quit-reset-btn" onclick="logQuitReset()">↺ &nbsp; LOG A RESET</button>
+
+       <div class="chart-panel" style="margin-top:18px">
+           <div class="chart-title">◈ &nbsp; Timeline</div>
+           ${logHtml || '<div class="strength-empty">No entries yet.</div>'}
+       </div>`;
+   }
+
+   // ═══════════════════════════════════════
+   // FLEXIBILITY TRACKER
+   // ═══════════════════════════════════════
+   function getWeekKey() {
+       const d   = new Date();
+       const day = d.getDay() || 7;
+       const mon = new Date(d);
+       mon.setDate(d.getDate() - day + 1);
+       return mon.toISOString().slice(0, 10);
+   }
+
+   function getFlexData() {
+       if (APP.flex && APP.flex.weekKey === getWeekKey()) return APP.flex;
+       return { weekKey: getWeekKey(), sessions: [null, null, null] };
+   }
+
+   function toggleFlexSession(idx) {
+       const data = getFlexData();
+       data.sessions[idx] = data.sessions[idx] ? null : Date.now();
+       APP.flex = data;
+       persistFlex();
+       renderFlexTracker();
+   }
+
+   function renderFlexTracker() {
+       const el = document.getElementById('flex-tracker');
+       if (!el) return;
+       const data     = getFlexData();
+       const done     = data.sessions.filter(Boolean).length;
+       const complete = done >= 3;
+       const countTxt = complete
+           ? '<span style="color:var(--teal)">✓ WEEK COMPLETE</span>'
+           : `<span style="color:var(--text-dim)">${done} / 3 SESSIONS</span>`;
+
+       const boxes = data.sessions.map((ts, i) => {
+           const checked  = !!ts;
+           const dateStr  = ts
+               ? new Date(ts).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }).toUpperCase()
+               : '';
+           return `
+           <div class="flex-session-box${checked ? ' checked' : ''}" onclick="toggleFlexSession(${i})">
+               <div class="flex-check">${checked ? '✓' : ''}</div>
+               <div class="flex-session-label">SESSION ${i + 1}</div>
+               ${dateStr ? `<div class="flex-session-date">${dateStr}</div>` : ''}
+           </div>`;
+       }).join('');
+
+       el.innerHTML = `
+       <div class="flex-tracker-inner${complete ? ' complete' : ''}">
+           <div class="flex-tracker-header">
+               <div class="flex-tracker-title">◈ &nbsp; WEEKLY GOAL: 3× FLEXIBILITY</div>
+               <div class="flex-tracker-count">${countTxt}</div>
+           </div>
+           <div class="flex-session-row">${boxes}</div>
+       </div>`;
+   }
+
+   // ═══════════════════════════════════════
+   // NAV
+   // ═══════════════════════════════════════
+   function switchView(view, btn) {
+       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+       document.getElementById('view-' + view).classList.add('active');
+       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+       btn.classList.add('active');
+       if (view === 'history') renderHistory();
+       if (view === 'stats')   { renderStats(); renderStrengthProgression(); }
+       if (view === 'flex')    renderFlexTracker();
+       if (view === 'quit')    renderQuitTab();
+   }
+
+   // ═══════════════════════════════════════
+   // TOAST
+   // ═══════════════════════════════════════
+   function showToast(msg, isError) {
+       const t = document.getElementById('toast');
+       t.textContent = msg;
+       t.classList.toggle('error', !!isError);
+       t.classList.add('show');
+       setTimeout(() => t.classList.remove('show'), 2800);
+   }
+
+   // ═══════════════════════════════════════
+   // DIAGNOSTICS — runs independently of the app's own storage code,
+   // so this is ground truth about what this specific page load can
+   // actually do, not a guess based on symptoms.
+   // ═══════════════════════════════════════
+   function runDiagnostics() {
+       const el = document.getElementById('diagBadge');
+       if (!el) return;
+
+       // Where is this page actually running?
+       let origin;
+       try { origin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : window.location.protocol; }
+       catch { origin = 'unknown'; }
+
+       // Live round-trip test — write, read back, delete. Independent of
+       // storageAdapter, so this can't be wrong because of an app bug.
+       let storageResult;
+       try {
+           const testKey = '__apex_diag_test__';
+           const testVal = 'ok-' + Date.now();
+           localStorage.setItem(testKey, testVal);
+           const readBack = localStorage.getItem(testKey);
+           localStorage.removeItem(testKey);
+           storageResult = (readBack === testVal) ? 'ok' : 'mismatch';
+       } catch (e) {
+           storageResult = 'blocked: ' + (e && e.name ? e.name : 'error');
+       }
+
+       const storageOk = storageResult === 'ok';
+       el.innerHTML = `
+           <div>ENV: ${origin}</div>
+           <div>STORAGE: <span class="${storageOk ? 'ok' : 'bad'}">${storageOk ? '✓ WORKING HERE' : '⚠ ' + storageResult.toUpperCase()}</span></div>
+       `;
+   }
+
+   // ═══════════════════════════════════════
+   // INIT
+   // ═══════════════════════════════════════
+   (async function init() {
+       const now = new Date();
+       document.getElementById('dateBadge').innerHTML =
+           now.toLocaleDateString('en-US',{weekday:'long'}).toUpperCase() + '<br>' +
+           now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+
+       runDiagnostics();
+
+       initSession();
+
+       const restoredFromLink = loadFromHash();
+       if (restoredFromLink) {
+           APP.ready = true;
+           // Best-effort mirror into local storage too, so it's backed up
+           // two ways going forward — but the link itself already worked.
+           persistHistory();
+           persistOrder();
+           persistFlex();
+           persistQuit();
+           showToast('RESTORED FROM SAVED LINK ✓');
+       } else {
+           await loadAppState();
+       }
+
+       renderExercises(); // also calls renderCycleBar
+       updateSaveLink(); // keep the URL in sync with whatever just loaded
+
+       if (storageBroken) {
+           showToast('STORAGE BLOCKED ON THIS BROWSER — USE BACKUP', true);
+       }
+   })();
+   </script>
+</body>
+</html>
